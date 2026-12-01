@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUS CARD CLUB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --blue:#253D97;
+  --cyan:#70D9E8;
+  --coral:#FF666B;
+  --yellow:#FFE36B;
+  --white:#FFFFFF;
+  --muted:#D9E2FF;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--blue);
+  color:white;
+  font-family:Arial,"Noto Sans Thai",sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{
+  padding:20px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #ffffff30;
+  gap:12px;
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--cyan)}
+.btn{
+  border:0;
+  border-radius:12px;
+  padding:11px 17px;
+  font-weight:bold;
+}
+.btn-cyan{background:var(--cyan);color:var(--blue)}
+.btn-yellow{background:var(--yellow);color:var(--blue)}
+.btn-coral{background:var(--coral);color:white}
+.btn-outline{
+  background:transparent;
+  color:white;
+  border:1px solid #ffffff70;
+}
+main{max-width:1200px;margin:auto;padding:30px 5% 70px}
+.hero{
+  padding:38px 0 30px;
+}
+.eyebrow{
+  color:var(--cyan);
+  font-weight:bold;
+  letter-spacing:3px;
+  font-size:12px;
+}
+h1{font-size:clamp(38px,7vw,72px);line-height:1;margin:15px 0}
+.hero p{color:var(--muted);line-height:1.7}
+.hero-tag{
+  display:inline-block;
+  padding:8px 13px;
+  border-radius:30px;
+  background:#ffffff18;
+  color:var(--yellow);
+  font-size:12px;
+  font-weight:bold;
+}
+.section-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:30px 0 17px;
+}
+.section-title h2{font-size:21px;margin:0}
+.member-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(135px,1fr));
+  gap:11px;
+}
+.member{
+  background:#ffffff12;
+  color:white;
+  border:1px solid #ffffff30;
+  border-radius:15px;
+  padding:17px 9px;
+  font-weight:bold;
+  text-align:center;
+  min-height:58px;
+}
+.member.active{
+  background:var(--cyan);
+  color:var(--blue);
+  border-color:var(--cyan);
+}
+.filter-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:15px 0 22px;
+}
+.pill{
+  border:1px solid #ffffff55;
+  color:white;
+  background:transparent;
+  padding:9px 15px;
+  border-radius:30px;
+  font-size:13px;
+}
+.pill.active{background:var(--yellow);color:var(--blue);border-color:var(--yellow)}
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:16px;
+}
+.card{
+  background:white;
+  color:var(--blue);
+  border-radius:17px;
+  overflow:hidden;
+  min-width:0;
+}
+.card-image{
+  width:100%;
+  aspect-ratio:3/4;
+  object-fit:cover;
+  display:block;
+  background:#e8edff;
+}
+.no-image{
+  aspect-ratio:3/4;
+  background:#e8edff;
+  color:var(--blue);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+}
+.card-info{padding:13px}
+.card-info h3{font-size:15px;margin:0 0 7px}
+.card-info p{font-size:12px;color:#64719f;margin:4px 0}
+.card-admin{display:flex;gap:6px;margin-top:12px}
+.card-admin button{flex:1;padding:8px 5px;font-size:12px}
+.empty{
+  text-align:center;
+  padding:45px 15px;
+  border:1px dashed #ffffff60;
+  border-radius:16px;
+  color:var(--muted);
+  line-height:1.8;
+}
+.panel{
+  background:#fff;
+  color:var(--blue);
+  border-radius:18px;
+  padding:20px;
+  margin-top:25px;
+}
+.panel h2{margin:0 0 15px}
+.panel h3{margin:22px 0 12px}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:13px;font-weight:bold}
+.field input,.field select,.field textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #ccd4ee;
+  border-radius:10px;
+  background:white;
+  color:#253D97;
+}
+.field textarea{min-height:75px}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:10px;
+}
+.admin-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid #e4e8f5;
+  flex-wrap:wrap;
+}
+.admin-row small{display:block;color:#6e78a0;margin-top:4px}
+.admin-actions{display:flex;gap:6px}
+.admin-actions button{padding:7px 10px;font-size:12px}
+.hidden{display:none!important}
+.status{font-size:13px;margin:10px 0;color:#40528d;line-height:1.6}
+footer{
+  border-top:1px solid #ffffff30;
+  text-align:center;
+  padding:25px;
+  color:#cbd7ff;
+  font-size:12px;
+}
+@media(max-width:600px){
+  header{padding:16px 4%}
+  .logo{font-size:17px}
+  main{padding:20px 4% 50px}
+  .hero{padding:30px 0 20px}
+  .member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .card-info{padding:10px}
+  .panel{padding:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BUS <span>CARD CLUB</span></div>
+  <button class="btn btn-cyan" id="adminButton">ADMIN LOGIN</button>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">BEUS COLLECTION COMMUNITY</div>
+    <h1>BUS CARD<br><span style="color:var(--cyan)">CLUB.</span></h1>
+    <p>YOUR COLLECTION, YOUR MEMORY.<br>
+    A place to collect and explore BUS photocards.</p>
+    <span class="hero-tag">✦ COLLECT YOUR FAVORITES ✦</span>
+  </section>
+
+  <section>
+    <div class="section-title">
+      <h2>SELECT MEMBER</h2>
+      <span id="memberCount" style="color:var(--cyan);font-size:12px"></span>
+    </div>
+    <div class="member-grid" id="members"></div>
+  </section>
+
+  <section>
+    <div class="section-title">
+      <h2 id="collectionTitle">ALL PHOTOCARDS</h2>
+      <span id="cardCount" style="color:var(--cyan);font-size:12px"></span>
+    </div>
+    <div class="filter-row" id="versions"></div>
+    <div class="card-grid" id="cards"></div>
+  </section>
+
+  <section class="panel hidden" id="loginPanel">
+    <h2>ADMIN LOGIN</h2>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="loginEmail" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPassword" autocomplete="current-password">
+    </div>
+    <button class="btn btn-cyan" id="loginButton">LOGIN</button>
+    <button class="btn btn-outline" id="closeLogin" style="color:var(--blue);margin-left:6px">CLOSE</button>
+    <div class="status" id="loginStatus"></div>
+  </section>
+
+  <section class="panel hidden" id="adminPanel">
+    <div class="section-title">
+      <h2>ADMIN DASHBOARD</h2>
+      <button class="btn btn-coral" id="logoutButton">LOG OUT</button>
+    </div>
+    <p class="status">คุณเข้าสู่ระบบผู้ดูแลแล้ว สามารถจัดการสมาชิก เวอร์ชัน และการ์ดได้ที่นี่</p>
+
+    <h3>ADD MEMBER</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>Member name</label>
+        <input id="newMember" placeholder="เช่น ALAN">
+      </div>
+      <div class="field">
+        <label>Display order</label>
+        <input id="newMemberOrder" type="number" value="13">
+      </div>
+    </div>
+    <button class="btn btn-cyan" id="addMember">ADD MEMBER</button>
+    <div id="memberAdminList"></div>
+
+    <h3>ADD VERSION</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>Version name</label>
+        <input id="newVersion" placeholder="เช่น ALBUM VERSION">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <input id="newVersionDesc" placeholder="รายละเอียด">
+      </div>
+      <div class="field">
+        <label>Display order</label>
+        <input id="newVersionOrder" type="number" value="3">
+      </div>
+    </div>
+    <button class="btn btn-cyan" id="addVersion">ADD VERSION</button>
+    <div id="versionAdminList"></div>
+
+    <h3 id="cardFormTitle">ADD PHOTOCARD</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>Member</label>
+        <select id="cardMember"></select>
+      </div>
+      <div class="field">
+        <label>Version</label>
+        <select id="cardVersion"></select>
+      </div>
+      <div class="field">
+        <label>Card name</label>
+        <input id="cardName" placeholder="ชื่อการ์ด">
+      </div>
+      <div class="field">
+        <label>Card number / ID</label>
+        <input id="cardNumber" placeholder="เช่น 001">
+      </div>
+      <div class="field">
+        <label>Rarity</label>
+        <input id="cardRarity" placeholder="เช่น R / SR / Special">
+      </div>
+      <div class="field">
+        <label>Upload image</label>
+        <input type="file" id="cardImage" accept="image/jpeg,image/png,image/webp">
+      </div>
+      <div class="field">
+        <label>Or paste image URL</label>
+        <input id="cardImageUrl" type="url" placeholder="https://...">
+      </div>
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="cardDescription" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+    </div>
+    <button class="btn btn-cyan" id="saveCard">SAVE CARD</button>
+    <button class="btn btn-outline hidden" id="cancelEdit" style="color:var(--blue)">CANCEL EDIT</button>
+    <div class="status" id="adminStatus"></div>
+
+    <h3>MANAGE PHOTOCARDS</h3>
+    <div id="cardAdminList"></div>
+  </section>
+</main>
+
+<footer>BUS CARD CLUB · MADE FOR BEUS WITH LOVE 💙</footer>
+
+<script>
+const SUPABASE_URL = "https://jmffeghuwsyzqvgbuhnj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jZDJn3Bj3VO27DKt_OLmzw_NM4ZLJFf";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let members = [];
+let versions = [];
+let cards = [];
+let selectedMember = "all";
+let selectedVersion = "all";
+let isAdmin = false;
+let editingCard = null;
+
+const $ = id => document.getElementById(id);
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function showStatus(id, message) {
+  $(id).textContent = message;
+}
+
+async function loadData() {
+  const [m,v,c] = await Promise.all([
+    db.from("members").select("*").order("display_order"),
+    db.from("versions").select("*").order("display_order"),
+    db.from("cards").select("*").order("created_at",{ascending:false})
+  ]);
+
+  if(m.error || v.error || c.error) {
+    $("cards").innerHTML = '<div class="empty">ไม่สามารถโหลดข้อมูลได้ กรุณาตรวจสอบการตั้งค่าฐานข้อมูล</div>';
+    console.error(m.error,v.error,c.error);
+    return;
+  }
+
+  members = m.data || [];
+  versions = v.data || [];
+  cards = c.data || [];
+
+  renderMembers();
+  renderVersions();
+  renderCards();
+  renderAdmin();
+}
+
+function renderMembers() {
+  $("memberCount").textContent = members.length + " MEMBERS";
+  $("members").innerHTML =
+    `<button class="member ${selectedMember==="all"?"active":""}" data-member="all">ALL MEMBERS</button>` +
+    members.map(m =>
+      `<button class="member ${selectedMember===m.id?"active":""}" data-member="${safe(m.id)}">${safe(m.name)}</button>`
+    ).join("");
+}
+
+function renderVersions() {
+  $("versions").innerHTML =
+    `<button class="pill ${selectedVersion==="all"?"active":""}" data-version="all">ALL VERSIONS</button>` +
+    versions.map(v =>
+      `<button class="pill ${selectedVersion===v.id?"active":""}" data-version="${safe(v.id)}">${safe(v.name)}</button>`
+    ).join("");
+}
+
+function renderCards() {
+  const visible = cards.filter(c =>
+    (selectedMember==="all" || c.member_id===selectedMember) &&
+    (selectedVersion==="all" || c.version_id===selectedVersion)
+  );
+
+  const member = members.find(m=>m.id===selectedMember);
+  $("collectionTitle").textContent = member ? member.name + " COLLECTION" : "ALL PHOTOCARDS";
+  $("cardCount").textContent = visible.length + " CARDS";
+
+  if(!visible.length) {
+    $("cards").innerHTML = '<div class="empty" style="grid-column:1/-1">ยังไม่มีการ์ดในหมวดนี้<br>COMING SOON ✦</div>';
+    return;
+  }
+
+  $("cards").innerHTML = visible.map(c => {
+    const m = members.find(x=>x.id===c.member_id);
+    const v = versions.find(x=>x.id===c.version_id);
+    return `<article class="card">
+      ${c.image_url
+        ? `<img class="card-image" src="${safe(c.image_url)}" alt="${safe(c.card_name||"BUS Photocard")}" loading="lazy">`
+        : `<div class="no-image">BUS CARD</div>`}
+      <div class="card-info">
+        <h3>${safe(c.card_name || "BUS Photocard")}</h3>
+        <p>${safe(m?.name || "")}</p>
+        <p>${safe(v?.name || "")}</p>
+        ${c.card_number ? `<p>NO. ${safe(c.card_number)}</p>` : ""}
+        ${c.rarity ? `<p>${safe(c.rarity)}</p>` : ""}
+        ${c.description ? `<p>${safe(c.description)}</p>` : ""}
+        ${isAdmin ? `<div class="card-admin">
+          <button class="btn btn-cyan" data-edit-card="${safe(c.id)}">EDIT</button>
+          <button class="btn btn-coral" data-delete-card="${safe(c.id)}">DELETE</button>
+        </div>` : ""}
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function renderAdmin() {
+  if(!isAdmin) return;
+
+  $("cardMember").innerHTML = members.map(m=>
+    `<option value="${safe(m.id)}">${safe(m.name)}</option>`
+  ).join("");
+
+  $("cardVersion").innerHTML = versions.map(v=>
+    `<option value="${safe(v.id)}">${safe(v.name)}</option>`
+  ).join("");
+
+  $("memberAdminList").innerHTML = members.map(m=>
+    `<div class="admin-row"><div><b>${safe(m.name)}</b><small>ลำดับ ${m.display_order}</small></div>
+    <div class="admin-actions"><button class="btn btn-coral" data-delete-member="${safe(m.id)}">DELETE</button></div></div>`
+  ).join("");
+
+  $("versionAdminList").innerHTML = versions.map(v=>
+    `<div class="admin-row"><div><b>${safe(v.name)}</b><small>${safe(v.description||"")}</small></div>
+    <div class="admin-actions"><button class="btn btn-coral" data-delete-version="${safe(v.id)}">DELETE</button></div></div>`
+  ).join("");
+
+  $("cardAdminList").innerHTML = cards.map(c=>{
+    const m=members.find(x=>x.id===c.member_id);
+    const v=versions.find(x=>x.id===c.version_id);
+    return `<div class="admin-row">
+      <div><b>${safe(c.card_name||"BUS Photocard")}</b>
+      <small>${safe(m?.name||"")} · ${safe(v?.name||"")}</small></div>
+      <div class="admin-actions">
+        <button class="btn btn-cyan" data-edit-card="${safe(c.id)}">EDIT</button>
+        <button class="btn btn-coral" data-delete-card="${safe(c.id)}">DELETE</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function checkAdmin() {
+  const {data:{session}} = await db.auth.getSession();
+  if(!session) {
+    isAdmin=false;
+    return;
+  }
+
+  const {data,error} = await db.from("profiles")
+    .select("role")
+    .eq("id",session.user.id)
+    .maybeSingle();
+
+  isAdmin = !error && data?.role==="admin";
+}
+
+async function refreshAuthUI() {
+  await checkAdmin();
+  $("adminPanel").classList.toggle("hidden",!isAdmin);
+  $("adminButton").textContent=isAdmin?"ADMIN DASHBOARD":"ADMIN LOGIN";
+  if(isAdmin) {
+    $("loginPanel").classList.add("hidden");
+    renderAdmin();
+    renderCards();
+  }
+}
+
+$("adminButton").addEventListener("click",()=>{
+  if(isAdmin) {
+    $("adminPanel").scrollIntoView({behavior:"smooth"});
+  } else {
+    $("loginPanel").classList.toggle("hidden");
+    $("loginPanel").scrollIntoView({behavior:"smooth"});
+  }
+});
+
+$("closeLogin").addEventListener("click",()=>$("loginPanel").classList.add("hidden"));
+
+$("loginButton").addEventListener("click",async()=>{
+  const email=$("loginEmail").value.trim();
+  const password=$("loginPassword").value;
+  showStatus("loginStatus","กำลังเข้าสู่ระบบ...");
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error) {
+    showStatus("loginStatus","เข้าสู่ระบบไม่สำเร็จ: "+error.message);
+    return;
+  }
+  await refreshAuthUI();
+  if(!isAdmin) {
+    await db.auth.signOut();
+    showStatus("loginStatus","บัญชีนี้ไม่มีสิทธิ์ Admin");
+    return;
+  }
+  showStatus("loginStatus","เข้าสู่ระบบสำเร็จ!");
+  await loadData();
+  $("adminPanel").scrollIntoView({behavior:"smooth"});
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  isAdmin=false;
+  $("adminPanel").classList.add("hidden");
+  $("adminButton").textContent="ADMIN LOGIN";
+  renderCards();
+});
+
+db.auth.onAuthStateChange(async()=>{
+  setTimeout(async()=>{
+    await refreshAuthUI();
+    if(isAdmin) await loadData();
+  },0);
+});
+
+$("members").addEventListener("click",e=>{
+  const b=e.target.closest("[data-member]");
+  if(!b)return;
+  selectedMember=b.dataset.member;
+  renderMembers();
+  renderCards();
+});
+
+$("versions").addEventListener("click",e=>{
+  const b=e.target.closest("[data-version]");
+  if(!b)return;
+  selectedVersion=b.dataset.version;
+  renderVersions();
+  renderCards();
+});
+
+$("addMember").addEventListener("click",async()=>{
+  const name=$("newMember").value.trim().toUpperCase();
+  const display_order=Number($("newMemberOrder").value||0);
+  if(!name)return showStatus("adminStatus","กรุณาใส่ชื่อสมาชิก");
+  const {error}=await db.from("members").insert({name,display_order});
+  if(error)return showStatus("adminStatus",error.message);
+  $("newMember").value="";
+  showStatus("adminStatus","เพิ่มสมาชิกเรียบร้อย");
+  await loadData();
+});
+
+$("addVersion").addEventListener("click",async()=>{
+  const name=$("newVersion").value.trim();
+  if(!name)return showStatus("adminStatus","กรุณาใส่ชื่อ Version");
+  const {error}=await db.from("versions").insert({
+    name,
+    description:$("newVersionDesc").value.trim(),
+    display_order:Number($("newVersionOrder").value||0)
+  });
+  if(error)return showStatus("adminStatus",error.message);
+  $("newVersion").value="";
+  $("newVersionDesc").value="";
+  showStatus("adminStatus","เพิ่ม Version เรียบร้อย");
+  await loadData();
+});
+
+async function saveCard() {
+  const member_id=$("cardMember").value;
+  const version_id=$("cardVersion").value;
+  if(!member_id || !version_id) {
+    return showStatus("adminStatus","กรุณาเพิ่มสมาชิกและ Version ก่อน");
+  }
+
+  const file=$("cardImage").files[0];
+  let image_url=$("cardImageUrl").value.trim();
+
+  if(file) {
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+      return showStatus("adminStatus","รองรับ JPG, PNG และ WEBP เท่านั้น");
+    }
+    if(file.size>5*1024*1024) {
+      return showStatus("adminStatus","รูปภาพต้องมีขนาดไม่เกิน 5 MB");
+    }
+    const ext=file.name.split(".").pop().toLowerCase();
+    const path=`${crypto.randomUUID()}.${ext}`;
+    showStatus("adminStatus","กำลังอัปโหลดรูป...");
+    const {error:uploadError}=await db.storage.from("card-images").upload(path,file);
+    if(uploadError)return showStatus("adminStatus","อัปโหลดไม่สำเร็จ: "+uploadError.message);
+    const {data}=db.storage.from("card-images").getPublicUrl(path);
+    image_url=data.publicUrl;
+  }
+
+  const payload={
+    member_id,
+    version_id,
+    card_name:$("cardName").value.trim(),
+    card_number:$("cardNumber").value.trim(),
+    image_url,
+    rarity:$("cardRarity").value.trim(),
+    description:$("cardDescription").value.trim()
+  };
+
+  showStatus("adminStatus","กำลังบันทึกการ์ด...");
+  let result;
+  if(editingCard) {
+    result=await db.from("cards").update(payload).eq("id",editingCard);
+  } else {
+    result=await db.from("cards").insert(payload);
+  }
+
+  if(result.error)return showStatus("adminStatus",result.error.message);
+
+  clearCardForm();
+  showStatus("adminStatus","บันทึกการ์ดเรียบร้อยแล้ว 💙");
+  await loadData();
+}
+
+function clearCardForm() {
+  editingCard=null;
+  ["cardName","cardNumber","cardRarity","cardImageUrl","cardDescription"].forEach(id=>$(id).value="");
+  $("cardImage").value="";
+  $("cardFormTitle").textContent="ADD PHOTOCARD";
+  $("saveCard").textContent="SAVE CARD";
+  $("cancelEdit").classList.add("hidden");
+}
+
+$("saveCard").addEventListener("click",saveCard);
+$("cancelEdit").addEventListener("click",clearCardForm);
+
+async function deleteCard(id) {
+  if(!confirm("ต้องการลบการ์ดนี้ใช่หรือไม่?"))return;
+  const {error}=await db.from("cards").delete().eq("id",id);
+  if(error)return alert(error.message);
+  await loadData();
+}
+
+async function editCard(id) {
+  const c=cards.find(x=>x.id===id);
+  if(!c)return;
+  editingCard=id;
+  $("cardMember").value=c.member_id;
+  $("cardVersion").value=c.version_id;
+  $("cardName").value=c.card_name||"";
+  $("cardNumber").value=c.card_number||"";
+  $("cardRarity").value=c.rarity||"";
+  $("cardImageUrl").value=c.image_url||"";
+  $("cardDescription").value=c.description||"";
+  $("cardImage").value="";
+  $("cardFormTitle").textContent="EDIT PHOTOCARD";
+  $("saveCard").textContent="UPDATE CARD";
+  $("cancelEdit").classList.remove("hidden");
+  $("adminPanel").scrollIntoView({behavior:"smooth"});
+}
+
+async function deleteMember(id) {
+  if(!confirm("ลบสมาชิกนี้และการ์ดทั้งหมดของสมาชิกนี้ใช่หรือไม่?"))return;
+  const {error}=await db.from("members").delete().eq("id",id);
+  if(error)return alert(error.message);
+  if(selectedMember===id)selectedMember="all";
+  await loadData();
+}
+
+async function deleteVersion(id) {
+  if(!confirm("ลบ Version นี้และการ์ดทั้งหมดใน Version นี้ใช่หรือไม่?"))return;
+  const {error}=await db.from("versions").delete().eq("id",id);
+  if(error)return alert(error.message);
+  if(selectedVersion===id)selectedVersion="all";
+  await loadData();
+}
+
+document.addEventListener("click",e=>{
+  const edit=e.target.closest("[data-edit-card]");
+  const del=e.target.closest("[data-delete-card]");
+  const dm=e.target.closest("[data-delete-member]");
+  const dv=e.target.closest("[data-delete-version]");
+  if(edit)editCard(edit.dataset.editCard);
+  if(del)deleteCard(del.dataset.deleteCard);
+  if(dm)deleteMember(dm.dataset.deleteMember);
+  if(dv)deleteVersion(dv.dataset.deleteVersion);
+});
+
+async function start() {
+  await loadData();
+  await refreshAuthUI();
+}
+start();
+</script>
+</body>
+</html>
